@@ -38,6 +38,10 @@
       "destination": "/credito.html"
     },
     {
+      "source": "/privacidad",
+      "destination": "/privacidad.html"
+    },
+    {
       "source": "/producto",
       "destination": "/producto.html"
     }
