@@ -75,6 +75,18 @@
   }
 }
 
+@keyframes snow-drift {
+  to {
+    background-position: 0 480px;
+  }
+}
+
+@keyframes snow-fall {
+  to {
+    transform: translateY(480px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

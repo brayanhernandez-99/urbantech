@@ -30,6 +30,8 @@
   --hero-panel: none;
   --section-bg: none;
   --section-veil: none;
+  /* Mosaico de copos (hero, crédito y footer). */
+  --snow: none;
   /* Gris de las secciones con velo (el velo oscurece, así que este gris es más claro). */
   --section-gray: #838383;
   /* El tema puede recolorear el precio de las tarjetas. */

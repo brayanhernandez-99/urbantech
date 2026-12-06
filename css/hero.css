@@ -24,6 +24,17 @@
   opacity: 0.7;
 }
 
+/* Nieve del tema: el mosaico (480px) baja una baldosa entera por ciclo, así el bucle no salta. */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: -480px 0 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--snow);
+  animation: snow-fall 28s linear infinite;
+}
+
 .hero-bg-glow {
   position: absolute;
   top: -20%;

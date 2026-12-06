@@ -1,0 +1,5 @@
+/* Temática navideña: solo sobreescribe tokens del tema (el acento cian se conserva).
+   Las rutas url() van relativas a css/, que es donde se usan los var(). */
+:root {
+  --snow: url('../assets/images/navidad/snow.svg?v=4');
+}

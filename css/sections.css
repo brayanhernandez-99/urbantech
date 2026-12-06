@@ -1437,6 +1437,15 @@
   overflow: hidden;
 }
 
+/* Nieve del tema en las zonas de fondo negro (Servicios, Crédito y Contacto): el mosaico
+   (480px) baja una baldosa por ciclo, así el bucle no salta. */
+#servicios,
+.credit-section,
+.footer {
+  background-image: var(--snow);
+  animation: snow-drift 28s linear infinite;
+}
+
 .footer::before {
   content: '';
   position: absolute;
