@@ -1299,7 +1299,8 @@
   overflow: hidden;
 }
 
-.offers-item img {
+.offers-item img,
+.offers-item video {
   display: block;
   width: 100%;
   height: auto;
@@ -1325,12 +1326,60 @@
   text-align: center;
 }
 
-.offers-item:nth-child(n+5):nth-child(-n+6)::after {
+.offers-item:nth-child(n+4):nth-child(-n+5)::after {
   content: "Somos distribuidores";
 }
 
-.offers-item:nth-child(n+7)::after {
-  content: none;
+.offers-item:nth-child(n+6)::after {
+  content: "Somos Urban Tech";
+}
+
+/* Tarjeta de video: muestra el primer frame y reproduce al pasar el cursor o al tocar. */
+.offers-video {
+  padding: 0;
+  border: 0;
+  background: var(--dark);
+  font: inherit;
+  cursor: pointer;
+}
+
+.offers-video::after {
+  content: "Somos Urban Tech";
+}
+
+/* El video es 9:16 en una tarjeta 4:5: va entero (contain) sobre su propio primer frame,
+   estirado a la tarjeta y difuminado, así cada franja lateral toma el color del video a esa altura. */
+.offers-video .offers-video-bg {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-fit: fill;
+  filter: blur(24px) saturate(0.25) brightness(0.8);
+  transform: scale(1.15);
+}
+
+.offers-video video {
+  position: relative;
+  object-fit: contain;
+}
+
+.offers-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: 64px;
+  height: 64px;
+  padding: 18px;
+  border-radius: 50%;
+  background: rgba(3, 3, 3, 0.6);
+  color: #fff;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.offers-video.is-playing .offers-play {
+  opacity: 0;
 }
 
 @media (hover: hover) {

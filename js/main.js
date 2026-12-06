@@ -23,6 +23,17 @@ window.partialsReady.then(() => {
     });
   });
 
+  const promo = document.querySelector('.offers-video');
+  const video = promo.querySelector('video');
+  const play = () => { video.play().catch(() => {}); promo.classList.add('is-playing'); };
+  const stop = () => { video.pause(); video.currentTime = 0; promo.classList.remove('is-playing'); };
+  if (window.matchMedia('(hover: hover)').matches) {
+    promo.addEventListener('mouseenter', play);
+    promo.addEventListener('mouseleave', stop);
+  }
+  promo.addEventListener('click', () => { if (video.paused) play(); });
+  video.addEventListener('ended', stop);
+
   const hash = window.location.hash;
   if (hash) {
     const target = document.getElementById(hash.slice(1));
