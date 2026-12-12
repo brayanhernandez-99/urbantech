@@ -91,7 +91,7 @@
     Array.prototype.forEach.call(doc.querySelectorAll('#celulares .products-grid > *, #suunto .products-grid > *, #dji .products-grid > *, #insta360 .products-grid > *'), function(node) {
       if (node.classList.contains('model-divider')) {
         var name = node.textContent.trim();
-        current = { name: name, slug: slugify(name), category: CATEGORIES[(node.closest('section').id)] || CATEGORIES.phones, colors: [] };
+        current = { name: name, slug: node.getAttribute('data-slug') || slugify(name), category: CATEGORIES[(node.closest('section').id)] || CATEGORIES.phones, colors: [] };
         list.push(current);
       } else if (current && node.classList.contains('product-card')) {
         current.colors.push(parseCard(node));
@@ -356,6 +356,7 @@
     var msg = 'Hola! quiero comprar un ' + state.model.name + ' ' + state.color.name;
     if (o && o.capacity) msg += ' - ' + o.capacity;
     if (o && o.type) msg += ' - ' + o.type;
+    if (o && o.condition && o.condition !== o.type) msg += ' - ' + o.condition;
     return msg;
   }
 
@@ -554,7 +555,8 @@
         var wantCap = params.get('capacidad');
         var wantType = params.get('tipo');
         var option = color.options.filter(function(o) {
-          return slugify(o.capacity) === wantCap && slugify(o.type) === wantType;
+          // Una opción agotada sin badge de tipo responde al enlace publicado, sea cual sea su tipo.
+          return slugify(o.capacity) === wantCap && (slugify(o.type) === wantType || (o.soldOut && !o.type));
         })[0] || chooseOption(color, null, null);
 
         state.model = model;

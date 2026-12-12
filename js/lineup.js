@@ -37,7 +37,7 @@
     Array.prototype.forEach.call(doc.querySelectorAll('#celulares .products-grid > *'), function(node) {
       if (node.classList.contains('model-divider')) {
         var name = node.textContent.trim();
-        current = { name: name, slug: slugify(name), tagline: node.getAttribute('data-tagline'), price: null, image: null, dots: [] };
+        current = { name: name, slug: node.getAttribute('data-slug') || slugify(name), tagline: node.getAttribute('data-tagline'), onlyDisplay: true, price: null, image: null, dots: [] };
         // Un modelo sin data-tagline hereda la de su generación (el número tras "iPhone").
         if (current.tagline) taglines[name.split(' ')[1]] = current.tagline;
         models.push(current);
@@ -47,6 +47,8 @@
         if (dot) current.dots.push(dot[1].trim());
         Array.prototype.forEach.call(node.querySelectorAll('.dual-capacity-option:not(.is-sold-out)'), function(o) {
           var price = parseInt(o.querySelector('.price').textContent.replace(/\D/g, ''), 10) || 0;
+          var deal = o.querySelector('.badge-deal');
+          if (!deal || deal.textContent.trim() !== 'Exhibición') current.onlyDisplay = false;
           if (current.price === null || price < current.price) {
             current.price = price;
             current.was = parseInt(o.querySelector('.price').getAttribute('data-was'), 10) || 0;
@@ -134,6 +136,8 @@
     img.loading = 'lazy';
     media.appendChild(img);
     card.appendChild(media);
+    // Etiqueta solo si todas las opciones disponibles del modelo son de exhibición (un agotado no la lleva).
+    if (model.onlyDisplay && model.price !== null) card.appendChild(el('span', 'lineup-badge', 'Exhibición'));
 
     var dots = el('span', 'lineup-dots');
     model.dots.forEach(function(color) {

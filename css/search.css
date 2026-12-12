@@ -126,6 +126,18 @@
   font-weight: 600;
 }
 
+.nav-search-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: var(--radius-sm);
+  background: #fff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: var(--dark);
+  white-space: nowrap;
+}
+
 .nav-search-price {
   font-size: 0.8125rem;
   color: var(--gray-light);

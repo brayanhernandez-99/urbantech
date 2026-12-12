@@ -44,7 +44,7 @@
       Array.prototype.forEach.call(doc.querySelectorAll('#' + section.id + ' .products-grid > *'), function(node) {
         if (node.classList.contains('model-divider')) {
           var name = node.textContent.trim();
-          current = { section: section.id, kinds: section.id === 'celulares' ? [] : [node.getAttribute('data-kind')], name: name, href: 'producto.html?modelo=' + slugify(name), price: null, desde: true, image: null };
+          current = { section: section.id, kinds: section.id === 'celulares' ? [] : [node.getAttribute('data-kind')], name: name, href: 'producto.html?modelo=' + (node.getAttribute('data-slug') || slugify(name)), price: null, desde: true, image: null };
           items.push(current);
         } else if (node.classList.contains('product-card')) {
           if (section.id === 'accesorios') {
@@ -94,6 +94,8 @@
     if (index === 0) img.fetchPriority = 'high';
     media.appendChild(img);
     card.appendChild(media);
+    // Etiqueta solo si todas las opciones disponibles del modelo son de exhibición.
+    if (item.kinds.join() === 'exhibicion') card.appendChild(el('span', 'cat-badge', 'Exhibición'));
 
     card.appendChild(el('h2', 'cat-name', item.name));
     var amount = el('p', 'cat-amount');

@@ -6,7 +6,9 @@
 
   var STOP = ('quiero quisiera necesito busco buscando un una unos unas el la los las de del para que con y o en me mi mis ' +
     'por favor hola tienen tiene hay precio cuanto cuesta vale comprar algo como al a es su se lo le si no mas muy pero ' +
-    'tengo buenas dias tardes noches gracias ver dame dime cual cuales donde esta estan tienda sobre unos').split(' ');
+    'tengo buenas dias tardes noches gracias ver dame dime cual cuales donde esta estan tienda sobre unos ' +
+    'barato barata economico economica oferta promocion descuento original originale giga color modelo producto ' +
+    'venden venta vende cotizar cotizacion disponible garantia').split(' ');
 
   // Grupos de palabras del catálogo que se reusan en varias entradas.
   var ACTION = ['action', 'ace', 'go'];            // cámaras de acción (DJI Action, Insta360 Ace/GO)
@@ -50,6 +52,11 @@
     // Celulares
     celular: ['iphone'], cel: ['iphone'], telefono: ['iphone'], movil: ['iphone'], smartphone: ['iphone'],
     iphone: ['iphone'], aifon: ['iphone'], ifon: ['iphone'], ayfon: ['iphone'], promax: ['pro', 'max'],
+    celu: ['iphone'], equipo: ['iphone'], aipon: ['iphone'], ipone: ['iphone'], ipon: ['iphone'],
+    // Número de modelo escrito en letras (claves ya en singular: "dieciséis" llega como "diecisei")
+    trece: ['13'], quince: ['15'], diecisei: ['16'], diecisiete: ['17'], dieciocho: ['18'],
+    // Tipo de SIM
+    fisica: ['sim'], fisico: ['sim'], chip: ['sim'], virtual: ['esim'], digital: ['esim'],
     // Colores (el catálogo los tiene en inglés; algunos nombres de cámaras traen "Negra"/"Blanca")
     negro: ['black', 'negr'], blanco: ['white', 'blanc'], azul: ['blue'], rosa: ['pink'], rosado: ['pink'], verde: ['green'],
     naranja: ['orange'], plateado: ['silver'], rojo: ['red'], amarillo: ['yellow'], morado: ['lavender'],
@@ -71,6 +78,12 @@
     ciclismo: ['reloj'], bicicleta: ['reloj'], bici: ['reloj'], brujula: ['reloj'], altimetro: ['reloj'],
     mapa: ['reloj'], navegacion: ['reloj'], cardiaco: ['reloj'], pulso: ['reloj'], salud: ['reloj'],
     buceo: ['reloj'], bucear: ['reloj'], nadar: ['reloj', 'aqua'], natacion: ['reloj', 'aqua'], swim: ['reloj', 'aqua'],
+    // Condición del equipo: filtra en vez de sumar puntaje (ver search)
+    nuevo: ['nuevo'], nueva: ['nuevo'], sellado: ['nuevo'], sellada: ['nuevo'],
+    exhibicion: ['exhibicion'], exibicion: ['exhibicion'], exhibido: ['exhibicion'], vitrina: ['exhibicion'],
+    usado: ['exhibicion'], usada: ['exhibicion'], seminuevo: ['exhibicion'], reacondicionado: ['exhibicion'],
+    refurbished: ['exhibicion'], openbox: ['exhibicion'], demo: ['exhibicion'], segunda: ['exhibicion'],
+    estrenar: ['nuevo'],
     // Cables y carga por tipo de conector
     tipoc: ['usb'], typec: ['usb'], usbc: ['usb'], lightning: ['lightning'],
     // Audífonos de conducción ósea (Suunto)
@@ -156,7 +169,7 @@
 
   function words(text) {
     var plain = String(text).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/e-sim/g, 'esim').replace(/manos? libres?/g, 'handsfree')
-      .replace(/insta[\s-]*360/g, 'insta360').replace(/\bgo[\s-]*pro\b/g, 'gopro').replace(/(\d)(gb|tb)\b/g, '$1 $2');
+      .replace(/segunda mano|semi[\s-]+nuevo|open[\s-]*box/g, 'usado').replace(/insta[\s-]*360/g, 'insta360').replace(/\bgo[\s-]*pro\b/g, 'gopro').replace(/(\d)(gb|tb)\b/g, '$1 $2');
     return (plain.match(/[a-z0-9]+/g) || []).map(stem);
   }
 
@@ -186,7 +199,7 @@
         var brand = node.closest('section').id;
         var isBrand = brand !== 'celulares';
         var nameWords = words(name).concat(isBrand ? words(brand).concat(words(node.getAttribute('data-kind'))) : []);
-        model = { name: name, category: isBrand ? brand : 'phones', href: 'producto.html?modelo=' + slugify(name), nameWords: nameWords, words: nameWords, prices: [], allPrices: [], image: null };
+        model = { name: name, category: isBrand ? brand : 'phones', href: 'producto.html?modelo=' + (node.getAttribute('data-slug') || slugify(name)), nameWords: nameWords, words: nameWords, prices: [], allPrices: [], image: null, onlyDisplay: !isBrand, conditions: [] };
         list.push(model);
       } else if (model && node.classList.contains('product-card')) {
         if (!model.image) model.image = firstImage(node);
@@ -197,7 +210,13 @@
           if (chip) model.words = model.words.concat(words(chip.textContent));
           if (badge) model.words = model.words.concat(words(badge.textContent));
           model.allPrices.push(priceOf(o));
-          if (!o.classList.contains('is-sold-out')) model.prices.push(priceOf(o));
+          if (!o.classList.contains('is-sold-out')) {
+            model.prices.push(priceOf(o));
+            var deal = o.querySelector('.badge-deal');
+            if (!deal || deal.textContent.trim() !== 'Exhibición') model.onlyDisplay = false;
+            else model.conditions.push('exhibicion');
+            if (o.querySelector('.badge-new')) model.conditions.push('nuevo');
+          }
         });
       }
     });
@@ -257,19 +276,27 @@
 
   function search(text) {
     var terms = parseQuery(text);
-    if (!terms.length) return { results: [], category: null };
+    var condition = null;
+    terms = terms.filter(function(t) {
+      if (t.alts[0] !== 'nuevo' && t.alts[0] !== 'exhibicion') return true;
+      condition = t.alts[0];
+      return false;
+    });
+    if (!terms.length && !condition) return { results: [], category: null };
     // Si todo lo escrito son palabras de una misma categoría, se ofrece ir a su sección.
     // Un término cuyas alternativas apuntan a varias categorías (p. ej. "audífonos") no fija ninguna.
     var cats = terms.map(function(t) {
       var found = [].concat.apply([], t.alts.map(function(a) { return CATEGORY_TERMS[a] || []; })).filter(function(c, i, all) { return all.indexOf(c) === i; });
       return found.length === 1 ? found[0] : null;
     });
-    var category = cats.every(function(c) { return c && c === cats[0]; }) ? cats[0] : null;
+    var category = terms.length && cats.every(function(c) { return c && c === cats[0]; }) ? cats[0] : null;
 
     var scored = [];
     items.forEach(function(item) {
       if (category && item.category !== category) return;
-      var score = 0;
+      // Celulares: exigen una opción disponible con esa condición. El resto del catálogo es nuevo.
+      if (condition && (item.category === 'phones' ? item.conditions.indexOf(condition) === -1 : !terms.length || condition !== 'nuevo')) return;
+      var score = terms.length ? 0 : 1;
       terms.forEach(function(t) {
         var inName = t.alts.some(function(alt) {
           return item.nameWords.some(function(w) { return matches(alt, w); });
@@ -280,14 +307,14 @@
         if (hit) score += t.weight * (inName ? 2 : 1);
       });
       // A igual puntaje gana el modelo con menos palabras sobrantes (iPhone 17 Pro antes que 17 Pro Max).
-      var extra = category ? 0 : item.nameWords.filter(function(w) {
+      var extra = category || !terms.length ? 0 : item.nameWords.filter(function(w) {
         return !terms.some(function(t) { return t.alts.some(function(alt) { return matches(alt, w); }); });
       }).length;
       if (score) scored.push({ item: item, score: score, extra: extra, order: scored.length });
     });
     scored.sort(function(a, b) { return b.score - a.score || a.extra - b.extra || a.order - b.order; });
     var best = scored.length ? scored[0].score : 0;
-    var results = scored.filter(function(s) { return s.score >= best * 0.75; }).slice(0, MAX_RESULTS)
+    var results = scored.filter(function(s) { return s.score >= best * 0.75; }).slice(0, condition ? scored.length : MAX_RESULTS)
       .map(function(s) { return s.item; });
     return { results: results, category: category };
   }
@@ -372,7 +399,10 @@
     img.height = 48;
     thumb.appendChild(img);
     var text = el('span', 'nav-search-text');
-    text.appendChild(el('span', 'nav-search-name', item.name));
+    var name = el('span', 'nav-search-name', item.name);
+    // Etiqueta solo si todas las opciones disponibles del modelo son de exhibición.
+    if (item.onlyDisplay && item.prices.length) name.appendChild(el('span', 'nav-search-badge', 'Exhibición'));
+    text.appendChild(name);
     var prices = item.prices.length ? item.prices : item.allPrices;
     var min = Math.min.apply(null, prices);
     var label = item.prices.length ? (Math.max.apply(null, prices) > min ? 'Desde ' : '') + formatCOP(min) : 'Agotado';

@@ -122,6 +122,19 @@
   font-variant-numeric: tabular-nums;
 }
 
+.cat-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--primary-ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #fff;
+}
+
 .cat-was {
   display: block;
   font-size: 0.8125rem;
